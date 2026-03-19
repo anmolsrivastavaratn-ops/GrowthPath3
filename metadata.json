@@ -1,0 +1,5 @@
+{
+  "name": "Student Growth Portfolio Platform",
+  "description": "A professional platform for students to track their growth over 4 years and showcase their projects, skills, and certificates to recruiters.",
+  "requestFramePermissions": ["camera", "microphone"]
+}
