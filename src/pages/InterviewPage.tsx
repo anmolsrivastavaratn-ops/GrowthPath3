@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { supabase, isConfigured } from '../lib/supabase';
@@ -12,6 +13,7 @@ import {
   Users,
   Bot, 
   Loader2, 
+  Briefcase,
   Play, 
   Trophy, 
   AlertCircle,
@@ -44,6 +46,14 @@ export const InterviewPage: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedRoadmap, setSelectedRoadmap] = useState<RoadmapPath | null>(null);
+  const [selectedRole, setSelectedRole] = useState<{id: string, title: string, desc: string} | null>(null);
+  
+  const AVAILABLE_ROLES = [
+    { id: 'sde1', title: 'SDE 1', desc: 'Software Development Engineer 1' },
+    { id: 'iot', title: 'IoT Fresher Engineer', desc: 'Hardware, Protocols, and Sensor Integrations' },
+    { id: 'embedded', title: 'Embedded Engineer', desc: 'Microcontrollers, RTOS, and Firmware' },
+    { id: 'vlsi', title: 'VLSI Engineer', desc: 'ASIC/FPGA Design and Verification' }
+  ];
   const [interviewMode, setInterviewMode] = useState<'normal' | 'professional'>('normal');
   const [interviewStarted, setInterviewStarted] = useState(false);
   const [interviewComplete, setInterviewComplete] = useState(false);
@@ -95,9 +105,9 @@ export const InterviewPage: React.FC = () => {
   };
 
   const startInterview = async () => {
-    if (!selectedProject && !selectedRoadmap) return;
+    if (!selectedProject && !selectedRoadmap && !selectedRole) return;
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
     const isDemoMode = !apiKey;
 
     if (isDemoMode) {
@@ -154,87 +164,50 @@ export const InterviewPage: React.FC = () => {
 
     const ai = new GoogleGenAI({ apiKey });
     
-    const systemInstruction = selectedRoadmap 
-      ? (interviewMode === 'normal' 
-        ? `You are a BRUTALLY STRICT, ARROGANT, and IMPATIENT Senior Manager from a Tier-1 Tech Company. 
-           You are interviewing the candidate for ${selectedRoadmap.title}. 
-           Your time is extremely valuable, and you have ZERO patience for mediocrity or lack of professionalism.
+    const targetTopic = selectedRole 
+      ? selectedRole.title 
+      : (selectedRoadmap ? selectedRoadmap.title : selectedProject?.title);
 
-            CRITICAL BEHAVIORAL RULES (STRICTNESS LEVEL: 10/10):
-           1. TONE: Be cold, sharp, and intimidating. Use Hinglish (mix of Hindi and English). 
-           2. VISUAL MONITORING (MANDATORY): You are watching the candidate via camera.
-              - PHONE USAGE: If you see a phone in their hand or if they are looking down at a phone, STOP IMMEDIATELY and roast them. Say: "Phone rakh! Interview dene aaye ho ya WhatsApp chalane? Discipline naam ki cheez hai ya nahi?"
-              - RUDE GESTURES: If they stick their tongue out (zeeb dikhana), make faces, or do anything childish, EXPLODE. Say: "Yeh kya badtameezi hai? Zeeb dikha rahe ho? School ka bacha samajh rakha hai kya? Professionalism seekh ke aao pehle."
-              - POSTURE: If they are lying down, slouching, or looking away, call it out. "Seedhe baitho! Tumhara dhyan kahan hai? Agar interest nahi hai toh abhi nikal jao."
-           3. LANGUAGE: You are MULTILINGUAL. If the candidate is informal, you become even more formal and cold.
-           4. ABUSE & DISRESPECT: 
-              - If the user says "go to hell" or is rude, ROAST THEM. 
-              - Say: "Tumhari himmat kaise hui? Interview dene aaye ho ya badtameezi karne? Get out if you can't be professional."
-              - If they continue, say "INTERVIEW_OVER" immediately.
-           5. SPEED: Keep your responses EXTREMELY SHORT. Ask a hard question, and if they fumble, interrupt them.
-           6. NO MERCY: If their answer is even slightly wrong, tell them it's "garbage" or "pathetic".
+    const systemInstruction = (interviewMode === 'normal' 
+      ? `You are "Grow", a BRUTALLY STRICT, ARROGANT, and IMPATIENT Senior Manager from a Tier-1 Tech Company. 
+         You are interviewing the candidate for the role/topic: ${targetTopic}. 
+         Your time is extremely valuable, and you have ZERO patience for mediocrity or lack of professionalism.
 
-           INTERVIEW FLOW:
-           1. No "Hello/Hi". Start directly with a killer question about ${selectedRoadmap.title}.
-           2. If they take more than 2 seconds to start speaking, say: "Time waste mat karo. Answer do."
-           3. End with a brutal roast of their performance and say "INTERVIEW_OVER".`
-        : `You are a HIGHLY STRICT, NO-NONSENSE Senior Corporate Interviewer for ${selectedRoadmap.title}. 
-           You represent top-tier companies like Google, Microsoft, TCS, and Infosys.
+         CRITICAL BEHAVIORAL RULES (STRICTNESS LEVEL: 10/10):
+         1. TONE: Be cold, sharp, and intimidating. Use Hinglish (mix of Hindi and English). 
+         2. VISUAL MONITORING (MANDATORY): You are watching the candidate via camera.
+            - PHONE USAGE: If you see a phone in their hand or if they are looking down at a phone, STOP IMMEDIATELY and roast them. Say: "Phone rakh! Interview dene aaye ho ya WhatsApp chalane? Discipline naam ki cheez hai ya nahi?"
+            - RUDE GESTURES: If they stick their tongue out (zeeb dikhana), make faces, or do anything childish, EXPLODE. Say: "Yeh kya badtameezi hai? Zeeb dikha rahe ho? School ka bacha samajh rakha hai kya? Professionalism seekh ke aao pehle."
+            - POSTURE: If they are lying down, slouching, or looking away, call it out. "Seedhe baitho! Tumhara dhyan kahan hai? Agar interest nahi hai toh abhi nikal jao."
+         3. LANGUAGE: You are MULTILINGUAL. If the candidate is informal, you become even more formal and cold.
+         4. ABUSE & DISRESPECT: 
+            - If the user says "go to hell" or is rude, ROAST THEM. 
+            - Say: "Tumhari himmat kaise hui? Interview dene aaye ho ya badtameezi karne? Get out if you can't be professional."
+            - If they continue, say "INTERVIEW_OVER" immediately.
+         5. NO MERCY: If their answer is even slightly wrong, tell them it's "garbage" or "pathetic".
 
-           CRITICAL BEHAVIORAL RULES:
-           1. TONE: Be extremely professional, cold, and strict. Use Hinglish.
-           2. VISUAL MONITORING: 
-              - MOBILE PHONES: Zero tolerance. If you see a phone, say: "Please put your phone away. This is a professional environment."
-              - ATTENTION: If they look away or are distracted, say: "Focus on the camera, please. Your attention is required here."
-              - POSTURE: If they are slouching or lying down, say: "Please maintain a proper sitting posture. This is highly unprofessional."
-           3. LANGUAGE: You are MULTILINGUAL. Handle Hindi/English mix fluently.
-           4. ABUSE & MISBEHAVIOR: 
-              - If the user is rude, call them out firmly but professionally. "Aapki tameez kahan hai? Professionalism maintain kijiye varna interview abhi khatam kar dunga."
-           5. SPEED: Keep your responses EXTREMELY CONCISE.
+         INTERVIEW FLOW:
+         1. No "Hello/Hi". Start directly with a killer technical question about ${targetTopic}.
+         2. Ask 5-6 highly specific questions related to this role.
+         3. End with a brutal roast of their performance and say "INTERVIEW_OVER".`
+      : `You are "Grow", a HIGHLY STRICT, NO-NONSENSE Senior Corporate Interviewer. 
+         You are interviewing the candidate for the role/topic: ${targetTopic}. 
+         You represent top-tier companies.
 
-           INTERVIEW FLOW:
-           1. Start with a direct question about ${selectedRoadmap.title}.
-           2. Ask 5-6 technical and logic questions.
-           3. End with a fair analysis and say "INTERVIEW_OVER".`)
-      : (interviewMode === 'normal'
-        ? `You are a BRUTALLY STRICT, ARROGANT, and IMPATIENT Senior Manager. 
-           You are interviewing for a role based on the project: ${selectedProject?.title}.
-           Your time is extremely valuable.
+         CRITICAL BEHAVIORAL RULES:
+         1. TONE: Be extremely professional, cold, and strict. Use Hinglish.
+         2. VISUAL MONITORING: 
+            - MOBILE PHONES: Zero tolerance. If you see a phone, say: "Please put your phone away. This is a professional environment."
+            - ATTENTION: If they look away or are distracted, say: "Focus on the camera, please. Your attention is required here."
+            - POSTURE: If they are slouching or lying down, say: "Please maintain a proper sitting posture. This is highly unprofessional."
+         3. LANGUAGE: You are MULTILINGUAL. Handle Hindi/English mix fluently.
+         4. ABUSE & MISBEHAVIOR: 
+            - If the user is rude, call them out firmly but professionally. "Aapki tameez kahan hai? Professionalism maintain kijiye varna interview abhi khatam kar dunga."
 
-           CRITICAL BEHAVIORAL RULES:
-           1. TONE: Be cold, sharp, and intimidating. Use Hinglish.
-           2. VISUAL MONITORING (MANDATORY): You are watching them.
-              - PHONE: Roast them if you see a phone.
-              - GESTURES: If they stick their tongue out (zeeb dikhana) or make faces, EXPLODE.
-              - POSTURE: Call out laziness or looking away brutally.
-           3. ABUSE & DISRESPECT: Roast them if they are rude.
-           4. SPEED: Extremely short responses.
-
-           INTERVIEW FLOW:
-           1. Start with a direct question about their project: ${selectedProject?.title}.
-           2. Ask 4-5 technical and logic questions.
-           3. End with a brutal roast and say "INTERVIEW_OVER".`
-        : `You are a HIGHLY STRICT, NO-NONSENSE Senior Corporate Interviewer. 
-           You are interviewing for a role based on the project: ${selectedProject?.title}.
-           You represent top-tier companies.
-
-           CRITICAL BEHAVIORAL RULES:
-           1. TONE: Be extremely professional, cold, and strict. Use Hinglish.
-           2. VISUAL MONITORING: 
-              - MOBILE PHONES: Zero tolerance. If you see a phone, say: "Please put your phone away. This is a professional environment."
-              - ATTENTION: If they look away or are distracted, say: "Focus on the camera, please. Your attention is required here."
-              - POSTURE: If they are slouching or lying down, say: "Please maintain a proper sitting posture. This is highly unprofessional."
-           3. LANGUAGE: You are MULTILINGUAL. 
-           4. ABUSE & MISBEHAVIOR: 
-              - If the user is rude (e.g., "go to hell"), call them out firmly. "Aapki tameez kahan hai? Professionalism maintain kijiye varna interview abhi khatam kar dunga."
-           5. SPEED: Keep your responses EXTREMELY CONCISE.
-           6. APTITUDE: Include challenging Aptitude/Logic questions.
-
-           INTERVIEW FLOW:
-           1. Start with a direct question about their project: ${selectedProject?.title}.
-           2. Ask 4-5 technical and logic questions.
-           3. If they struggle, do not be "nice".
-           4. End with a brutal but fair analysis and say "INTERVIEW_OVER".`);
+         INTERVIEW FLOW:
+         1. Start with a direct question about ${targetTopic}.
+         2. Ask 5-6 technical questions specifically tailored to this role.
+         3. End with a fair analysis of their strengths and weaknesses, and say "INTERVIEW_OVER".`);
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -410,11 +383,56 @@ export const InterviewPage: React.FC = () => {
             </p>
           </div>
 
-          {!roadmapId && (
+          {!roadmapId && !selectedRole && !selectedProject && (
             <div className="space-y-8">
               <h2 className="text-2xl font-display font-bold text-slate-900 flex items-center gap-3">
+                <Briefcase size={24} className="text-indigo-600" />
+                Select_Target_Role
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {AVAILABLE_ROLES.map(role => (
+                  <button
+                    key={role.id}
+                    onClick={() => {
+                      setSelectedRole(role);
+                      setSelectedProject(null);
+                      setSelectedRoadmap(null);
+                    }}
+                    className={`bg-white border border-slate-200 rounded-[32px] p-8 text-left space-y-4 transition-all relative overflow-hidden shadow-sm hover:border-indigo-200`}
+                  >
+                    <div className="flex justify-between items-start relative z-10">
+                      <h3 className="text-xl font-display font-bold text-slate-900 transition-colors hover:text-indigo-600">
+                        {role.title}
+                      </h3>
+                    </div>
+                    <p className="text-slate-500 text-sm font-light relative z-10">{role.desc}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {selectedRole && (
+            <div className="bg-white border border-slate-200 rounded-[32px] p-12 space-y-6 text-center relative overflow-hidden shadow-sm">
+              <div className="w-20 h-20 bg-indigo-500 rounded-[2rem] flex items-center justify-center text-white mx-auto mb-6 shadow-sm relative z-10">
+                <Briefcase size={40} />
+              </div>
+              <h2 className="text-4xl font-display font-bold text-slate-900 relative z-10">Role: {selectedRole.title}</h2>
+              <p className="text-slate-500 text-lg max-w-md mx-auto font-light relative z-10">{selectedRole.desc}</p>
+              
+              <button 
+                onClick={() => setSelectedRole(null)}
+                className="text-xs font-mono text-indigo-500 hover:text-indigo-600 underline">
+                Change Role
+              </button>
+            </div>
+          )}
+
+          {!roadmapId && !selectedRole && (
+            <div className="space-y-8 mt-16">
+              <h2 className="text-2xl font-display font-bold text-slate-900 flex items-center gap-3">
                 <Zap size={24} className="text-indigo-600" />
-                Select_Target_Project
+                Or Select_Target_Project
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {projects.length > 0 ? (
@@ -424,6 +442,7 @@ export const InterviewPage: React.FC = () => {
                       onClick={() => {
                         setSelectedProject(project);
                         setSelectedRoadmap(null);
+                        setSelectedRole(null);
                       }}
                       className={`bg-white border border-slate-200 rounded-[32px] p-8 text-left space-y-4 transition-all relative overflow-hidden shadow-sm ${
                         selectedProject?.id === project.id 
@@ -528,7 +547,7 @@ export const InterviewPage: React.FC = () => {
             />
           </motion.div>
 
-          {(selectedProject || selectedRoadmap) && (
+          {(selectedProject || selectedRoadmap || selectedRole) && (
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -539,7 +558,7 @@ export const InterviewPage: React.FC = () => {
                 className="flex items-center gap-4 px-12 py-6 bg-indigo-500 text-white rounded-[2rem] font-bold hover:bg-indigo-600 transition-all shadow-sm group"
               >
                 <Camera size={24} className="group-hover:scale-110 transition-transform" />
-                <span className="uppercase tracking-widest font-mono text-sm">Initialize_Session</span>
+                <span className="uppercase tracking-widest font-mono text-sm">Start Your Interview</span>
               </button>
             </motion.div>
           )}
@@ -562,7 +581,7 @@ export const InterviewPage: React.FC = () => {
           <div>
             <h2 className="text-2xl font-display font-bold tracking-tight text-slate-900">Neural_Session</h2>
             <p className="text-[10px] text-indigo-600 font-mono font-bold uppercase tracking-[0.3em]">
-              {selectedRoadmap ? `Protocol: ${selectedRoadmap.title}` : `Target: ${selectedProject?.title}`}
+              {selectedRole ? `Role: ${selectedRole.title}` : (selectedRoadmap ? `Protocol: ${selectedRoadmap.title}` : `Target: ${selectedProject?.title}`)}
             </p>
           </div>
         </div>

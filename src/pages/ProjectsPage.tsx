@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React, { useState, useEffect } from 'react';
 import { supabase, isConfigured } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -6,13 +7,13 @@ import { toast } from 'react-hot-toast';
 import { uploadFile } from '../services/storage';
 import { Plus, Trash2, ExternalLink, Code, Pencil, Briefcase, Camera, Image as ImageIcon, FileCode, Download, CheckCircle2, Play, Sparkles, X, Loader2, Zap, ArrowRight } from 'lucide-react';
 import { ProjectRunner } from '../components/ProjectRunner';
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI } from ;
 import { motion, AnimatePresence } from 'motion/react';
 
 import { ThreeDCard } from '../components/ThreeDCard';
 import { cn } from '../utils/cn';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY! });
 
 export const ProjectsPage: React.FC = () => {
   const { user } = useAuth();

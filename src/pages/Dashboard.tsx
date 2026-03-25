@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React, { useEffect, useState } from 'react';
 import { supabase, isConfigured } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -507,7 +508,7 @@ This project demonstrates a strong understanding of full-stack development. Inte
                 </p>
                 <Link to="/dashboard/interview" className="flex items-center justify-center gap-2 w-full py-3 bg-indigo-600 text-white rounded-xl text-center text-[10px] font-bold uppercase tracking-wider hover:bg-indigo-700 transition-all duration-300 shadow-lg shadow-indigo-500/20">
                   <Zap size={12} fill="currentColor" />
-                  AI Interview
+                  Start Your Interview
                 </Link>
               </div>
             </motion.section>
