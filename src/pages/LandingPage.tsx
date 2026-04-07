@@ -624,7 +624,7 @@ export const LandingPage: React.FC = () => {
                   <div className="w-12 h-1 bg-indigo-600 rounded-full hidden lg:block" />
                   <div>
                     <p className="font-bold text-lg md:text-2xl text-slate-900">Anmol Ratan Srivastava</p>
-                    <p className="text-sm md:text-lg text-slate-500 font-medium">Founder & CEO, GrowthPath</p>
+                    <p className="text-sm md:text-lg text-slate-500 font-medium">Founder @GrowthPath</p>
                   </div>
                 </div>
               </div>
