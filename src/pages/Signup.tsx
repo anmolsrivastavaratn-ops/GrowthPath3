@@ -34,18 +34,6 @@ export const Signup: React.FC = () => {
       return;
     }
 
-    if (!isConfigured) {
-      console.log('Demo Mode: Bypassing real signup');
-      setLoading(true);
-      setTimeout(() => {
-        localStorage.setItem('demo_logged_in', 'true');
-        toast.success('Account created in Demo Mode!');
-        window.location.href = '/dashboard/feed';
-        setLoading(false);
-      }, 1000);
-      return;
-    }
-
     setLoading(true);
 
     try {

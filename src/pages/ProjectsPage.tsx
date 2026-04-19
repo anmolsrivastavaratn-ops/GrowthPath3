@@ -7,13 +7,20 @@ import { toast } from 'react-hot-toast';
 import { uploadFile } from '../services/storage';
 import { Plus, Trash2, ExternalLink, Code, Pencil, Briefcase, Camera, Image as ImageIcon, FileCode, Download, CheckCircle2, Play, Sparkles, X, Loader2, Zap, ArrowRight } from 'lucide-react';
 import { ProjectRunner } from '../components/ProjectRunner';
-import { GoogleGenAI } from ;
+import { GoogleGenAI } from '@google/genai';
 import { motion, AnimatePresence } from 'motion/react';
 
 import { ThreeDCard } from '../components/ThreeDCard';
 import { cn } from '../utils/cn';
 
-const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY! });
+// Lazy-initialize AI client to prevent crash when API key is missing
+let _ai: InstanceType<typeof GoogleGenAI> | null = null;
+function getAI() {
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  if (!apiKey) return null;
+  if (!_ai) _ai = new GoogleGenAI({ apiKey });
+  return _ai;
+}
 
 export const ProjectsPage: React.FC = () => {
   const { user } = useAuth();
@@ -217,7 +224,12 @@ export const ProjectsPage: React.FC = () => {
     setExplanation('');
 
     try {
-      const response = await ai.models.generateContent({
+      const aiClient = getAI();
+      if (!aiClient) {
+        setExplanation('**AI Analysis (Demo Mode)**\n\n> API key not configured. In production, this would provide a detailed AI-powered breakdown of your project architecture.\n\n**Project:** ' + project.title + '\n**Stack:** ' + project.tech_stack + '\n\nTo enable real AI analysis, add `VITE_GEMINI_API_KEY` to your `.env` file.');
+        return;
+      }
+      const response = await aiClient.models.generateContent({
         model: "gemini-3-flash-preview",
         contents: `You are an expert software engineering teacher. Explain the following project in detail, focusing on the architecture, tech stack, and how it was built. 
         Act like a mentor explaining to a student. Break it down into:

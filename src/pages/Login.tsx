@@ -22,18 +22,7 @@ export const Login: React.FC = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log('Login attempt started for:', email);
-    
-    if (!isConfigured) {
-      console.log('Demo Mode: Bypassing real authentication');
-      setLoading(true);
-      setTimeout(() => {
-        localStorage.setItem('demo_logged_in', 'true');
-        toast.success('Logged in as Demo User!');
-        window.location.href = '/dashboard/feed';
-        setLoading(false);
-      }, 1000);
-      return;
-    }
+    console.log('Login attempt started for:', email);
 
     if (!email || !password) {
       toast.error('Please enter both email and password');

@@ -11,27 +11,6 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const MOCK_USER: User = {
-  id: 'demo-user-id',
-  email: 'demo@growthpath.com',
-  app_metadata: {},
-  user_metadata: {
-    username: 'demouser',
-    full_name: 'Demo User',
-    avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=demo'
-  },
-  aud: 'authenticated',
-  created_at: new Date().toISOString(),
-};
-
-const MOCK_SESSION: Session = {
-  access_token: 'mock-token',
-  refresh_token: 'mock-refresh-token',
-  expires_in: 3600,
-  token_type: 'bearer',
-  user: MOCK_USER,
-};
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -39,12 +18,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!isConfigured) {
-      // In Demo Mode, we provide a mock user if there's a "demo_logged_in" flag in localStorage
-      const isDemoLoggedIn = localStorage.getItem('demo_logged_in') === 'true';
-      if (isDemoLoggedIn) {
-        setUser(MOCK_USER);
-        setSession(MOCK_SESSION);
-      }
       setLoading(false);
       return;
     }
@@ -87,10 +60,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = async () => {
     if (isConfigured) {
       await supabase.auth.signOut();
-    } else {
-      localStorage.removeItem('demo_logged_in');
-      setUser(null);
-      setSession(null);
     }
   };
 
